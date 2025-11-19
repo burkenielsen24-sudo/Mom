@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f app/requirements.txt ]; then pip install -r app/requirements.txt; fi
+          pip install pytest
+
+      - name: Secrets scan (fail on findings)
+        run: |
+          python overarching_security.py --secrets-only
+
+      - name: PII scan (fail on findings)
+        run: |
+          python overarching_security.py --fail-on-pii
+      - name: Sanctions / PEP scan (fail on findings)
+        run: |
+          python overarching_security.py --check-sanctions
+
+      - name: Security report
+        run: |
+          python overarching_security.py
+
+      - name: Run tests
+        run: |
+          pytest -q

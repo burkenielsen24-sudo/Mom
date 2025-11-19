@@ -1,0 +1,5 @@
+# Paths or glob patterns (relative to repo root) that the security scanner should ignore.
+# Use this for test fixtures or intentionally committed keys used for local testing.
+data/clients_fixture.csv
+tests/*
+.github/workflows/*

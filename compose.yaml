@@ -1,0 +1,6 @@
+services:
+  mom:
+    image: mom
+    build:
+      context: .
+      dockerfile: ./Dockerfile
